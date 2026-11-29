@@ -14,6 +14,8 @@ const PORTRAIT=ORIGIN+'/assets/renaissance-perf/portrait.0259c428dd0ef3fa.webp';
 const POSTER=ORIGIN+'/assets/renaissance-perf/poster.c81e5a1f016d7a78.webp';
 const OG_COVER=ORIGIN+'/assets/renaissance-perf/og-cover.jpg';
 const GITHUB='https://github.com/gkzzhs',X='https://x.com/Ryanwanggh';
+// IndexNow 提交密钥：key 文件必须以密钥命名放在站点根，供 Bing 等引擎校验提交者身份
+const INDEXNOW_KEY='d953adaf0b39a5d00b7924b8e9d0cd90';
 // 移动端浏览器框色：跟随页面纸色/暗色底（与 CSS 的 --paper 一致）
 const THEME_COLORS='<meta name="theme-color" content="#E9E4DA" media="(prefers-color-scheme: light)"/>\n<meta name="theme-color" content="#191C1B" media="(prefers-color-scheme: dark)"/>';
 const abs=u=>u.startsWith('http')?u:ORIGIN+'/'+u.replace(/^\//,'');
@@ -50,6 +52,7 @@ function mainHead({portraitUrl,ogImageUrl,dateModified}={}){
    itemListElement:WORKS.map((w,i)=>({'@type':'ListItem',position:i+1,url:w.url,name:w.name,description:w.description}))}];
  return `<!--GEO:BEGIN geo.mjs-->
 <link rel="canonical" href="${PAGE_URL}"/>
+<link rel="llms" type="text/plain" href="${ORIGIN}/llms.txt"/>
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1"/>
 ${THEME_COLORS}
 <meta property="og:site_name" content="王冠行 Ryan Wang 作品集"/>
@@ -96,6 +99,7 @@ export function applyGeo(html,opts={}){
   const og=abs(opts.ogImageUrl||POSTER);
   block=`<!--GEO:BEGIN geo.mjs-->
 <link rel="canonical" href="${canon}"/>
+<link rel="llms" type="text/plain" href="${ORIGIN}/llms.txt"/>
 ${THEME_COLORS}
 <meta property="og:type" content="article"/>
 <meta property="og:title" content="${attr(title)}"/>
@@ -190,6 +194,81 @@ function llms(dateModified){return `# 王冠行（Ryan Wang）作品集
 - X（Twitter）：${X}
 `;}
 
+// llms.txt 的完整版：与主页一致的完整 Markdown 文档，只陈述页面已有事实
+function llmsFull(dateModified){return `# 王冠行（Ryan Wang）作品集 — 完整版
+
+> 2027 届软件工程本科生，寻找 AI 产品方向实习。作品集主题：AI 辅助执行，人工把关决策点——每个项目附可核验的过程记录与结果口径，并公开失败记录（如 Reddit 采集 0/10）。本文是 [llms.txt](https://gkzzhs.github.io/llms.txt) 的完整版，内容与主页一致。更新于 ${dateModified}。
+
+主页：[renaissance-preview.html](${PAGE_URL})（中文；同一页面 URL 加 \`?lang=en\` 切换英文）。
+
+## 简介
+
+王冠行（Ryan Wang，alternateName：gkzzhs），软件工程本科，2027 年 6 月毕业，寻找 AI 产品方向实习。
+
+- 产品：需求拆解 · 工作流设计 · 证据核对
+- 自动化：采集 · 分类门控 · 人工确认
+- 实现：提示词迭代 · 代码实现 · 开发调优
+- 常用工具：飞书 CLI、n8n、Gemini、Claude、Codex、豆包、PostgreSQL、Prometheus
+
+## 做事方式
+
+AI 辅助执行，人工把关决策点。能力验证优先于功能宣称。工作方法：AI 执行 → 人工把关 → 验证交付。
+
+页面上公开的核对记录：
+
+- 定时运行：10 次定时运行 10/10 成功（45s–8m33s），11 周产出 10 期周报。
+- 分类核对：14 条入库样本中命中 12 条。支付、流程类缺陷曾被误归为功能请求。
+- 采集边界：Reddit 链路受 API 商业授权限制，采集记录为 0/10。
+
+## 项目
+
+### 1. Lark-Retro
+
+回顾会前把材料找齐：自动化材料整理，示例数据下整理耗时 3 分钟内。
+详情：${ORIGIN}/assets/renaissance-perf/projects/lark-retro.html
+
+### 2. Xmind 用户反馈分类
+
+两类反馈、两套门控：14 条入库样本人工核对命中 12 条（86%），单次过滤 18 条候选滤除 17 条 → 1 条入库（约 94%），定时运行 10/10 成功。
+详情：${ORIGIN}/assets/renaissance-perf/projects/xmind.html
+
+### 3. Lark-Dispatch
+
+AI 先起草会议纪要、人工逐条确认：三场会议 25/25 核验，整理提速 17–25 倍（50–75 分钟 → 3 分钟）。
+详情：${ORIGIN}/assets/renaissance-perf/projects/lark-dispatch.html
+
+### 4. 人生新起点
+
+独立开发的选择-后果叙事游戏，获全国三等奖。
+详情：${ORIGIN}/assets/renaissance-perf/projects/life.html
+
+## 结果口径
+
+- 分类核对：14 条入库样本中人工命中 12 条（86%）。
+- 单次过滤：约 94%（18 条候选滤除 17 条 → 1 条入库）。
+- 定时运行：10 次全部成功（45s–8m33s），11 周产出 10 期周报。
+- 整理提速：17–25 倍（50–75 分钟 → 3 分钟）。
+- 人工核验：三场会议共 25 条，25/25 逐条核对。
+- 修复闭环：3 个 P0 缺陷经反馈流程定位并修复。
+- 采集边界：Reddit 链路受平台 API 商业授权限制，采集记录 0/10；10/10 定时运行完成不代表全平台采集成功。
+
+## 经历
+
+- 2026 · 飞书 CLI 官方直播嘉宾：5 位核心创作者之一，lark-retro 作者。
+- 2026.06 · AIGC 歌曲 MV《灵感全开》：与威海人社局共创。
+- 2026.05 · 百度秒哒金牌讲师：AI 应用开发教学，持续中。
+- 2025.11–2026.05 · Xmind 用户反馈自动化：7 个月兼职，图形化流水线做到代码化 + 监控。
+- 2025.09 · WaytoAGI 威海核心共建者：社区活动组织与内容共建，持续中。
+- 2025.06 · Datawhale AI 春训营助教：带营员跑通 AI 应用项目。
+- 2023.09 · 软件工程本科入学：2027 年 6 月毕业。
+
+## 联系
+
+- Email：gkzzhs@outlook.com
+- GitHub：${GITHUB}
+- X（Twitter）：${X}
+`;}
+
 function sitemap(dateModified){return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>${PAGE_URL}</loc><lastmod>${dateModified}</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
@@ -223,12 +302,14 @@ a:hover,a:focus-visible{color:var(--wine);border-color:var(--wine)}
 </body></html>
 `;
 
-// robots.txt / sitemap.xml / llms.txt / 404.html 写到站点根（构建产物目录或 gh-pages 检出目录）
+// robots.txt / sitemap.xml / llms.txt / llms-full.txt / IndexNow key / 404.html 写到站点根（构建产物目录或 gh-pages 检出目录）
 export async function writeSiteFiles(dir,{dateModified}={}){
  const date=dateModified??new Date().toISOString().slice(0,10);
  await writeFile(path.join(dir,'robots.txt'),ROBOTS);
  await writeFile(path.join(dir,'sitemap.xml'),sitemap(date));
  await writeFile(path.join(dir,'llms.txt'),llms(date));
+ await writeFile(path.join(dir,'llms-full.txt'),llmsFull(date));
+ await writeFile(path.join(dir,INDEXNOW_KEY+'.txt'),INDEXNOW_KEY);
  await writeFile(path.join(dir,'404.html'),NOT_FOUND);
 }
 
@@ -255,5 +336,5 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   }
  }catch{}
  await writeSiteFiles(dir,{date});
- console.log(JSON.stringify({main:mainCount,projects:projCount,skipped,siteFiles:['robots.txt','sitemap.xml','llms.txt','404.html']}));
+ console.log(JSON.stringify({main:mainCount,projects:projCount,skipped,siteFiles:['robots.txt','sitemap.xml','llms.txt','llms-full.txt',INDEXNOW_KEY+'.txt','404.html']}));
 }
